@@ -7,39 +7,39 @@
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "Indicates whether to retry sending batches in case of export failure.",
+          "description": "Indicates whether to retry sending batches after an export failure. Other retry settings are still validated when retries are disabled.",
           "default": true
         },
         "initial_interval": {
           "type": "string",
-          "description": "The time to wait after the first failure before retrying; ignored if enabled is false.",
+          "description": "Sets the base delay for the first retry before randomization. Used only when retries are enabled.",
           "default": "5s",
           "minimum": 0,
           "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
         },
         "max_elapsed_time": {
           "type": "string",
-          "description": "The maximum amount of time (including retries) spent trying to send a request/batch; ignored if enabled is false. Once this value is reached, the data is discarded. If set to 0, the retries are never stopped.",
+          "description": "Sets the time budget for starting retries, measured from the start of the first export attempt. An attempt already in progress may finish after this limit. Set to 0 to disable the time limit. Used only when retries are enabled.",
           "default": "5m",
           "minimum": 0,
           "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
         },
         "max_interval": {
           "type": "string",
-          "description": "The upper bound on backoff interval; ignored if enabled is false. Once this value is reached the delay between consecutive retries will always be `MaxInterval`.",
+          "description": "Caps the base backoff interval as it grows between retries. Randomization can make the actual delay longer than this value. Used only when retries are enabled.",
           "default": "30s",
           "minimum": 0,
           "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
         },
         "multiplier": {
           "type": "number",
-          "description": "The factor by which the backoff interval bounds are multiplied on each attempt; ignored if enabled is false.",
+          "description": "Scales the base backoff interval after each retry delay is computed. Used only when retries are enabled.",
           "default": 1.5,
           "minimum": 0
         },
         "randomization_factor": {
           "type": "number",
-          "description": "A random factor between 0 and 1 used to calculate next backoffs (randomized interval = RetryInterval * (1 ± RandomizationFactor)); ignored if enabled is false.",
+          "description": "Sets the fraction by which the actual delay can vary above or below the base backoff interval. Must be in the range [0, 1]. Used only when retries are enabled.",
           "default": 0.5,
           "minimum": 0,
           "maximum": 1

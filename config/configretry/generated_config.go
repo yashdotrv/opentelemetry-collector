@@ -9,22 +9,22 @@ import (
 
 // BackOffConfig defines configuration for retrying batches in case of export failure. The current supported strategy is exponential backoff.
 type BackOffConfig struct {
-	// Enabled indicates whether to retry sending batches in case of export failure.
+	// Enabled indicates whether to retry sending batches after an export failure. Other retry settings are still validated when retries are disabled.
 	Enabled bool `mapstructure:"enabled"`
 
-	// InitialInterval the time to wait after the first failure before retrying; ignored if enabled is false.
+	// InitialInterval sets the base delay for the first retry before randomization. Used only when retries are enabled.
 	InitialInterval time.Duration `mapstructure:"initial_interval"`
 
-	// MaxElapsedTime the maximum amount of time (including retries) spent trying to send a request/batch; ignored if enabled is false. Once this value is reached, the data is discarded. If set to 0, the retries are never stopped.
+	// MaxElapsedTime sets the time budget for starting retries, measured from the start of the first export attempt. An attempt already in progress may finish after this limit. Set to 0 to disable the time limit. Used only when retries are enabled.
 	MaxElapsedTime time.Duration `mapstructure:"max_elapsed_time"`
 
-	// MaxInterval the upper bound on backoff interval; ignored if enabled is false. Once this value is reached the delay between consecutive retries will always be `MaxInterval`.
+	// MaxInterval caps the base backoff interval as it grows between retries. Randomization can make the actual delay longer than this value. Used only when retries are enabled.
 	MaxInterval time.Duration `mapstructure:"max_interval"`
 
-	// Multiplier the factor by which the backoff interval bounds are multiplied on each attempt; ignored if enabled is false.
+	// Multiplier scales the base backoff interval after each retry delay is computed. Used only when retries are enabled.
 	Multiplier float64 `mapstructure:"multiplier"`
 
-	// RandomizationFactor a random factor between 0 and 1 used to calculate next backoffs (randomized interval = RetryInterval * (1 ± RandomizationFactor)); ignored if enabled is false.
+	// RandomizationFactor sets the fraction by which the actual delay can vary above or below the base backoff interval. Must be in the range [0, 1]. Used only when retries are enabled.
 	RandomizationFactor float64 `mapstructure:"randomization_factor"`
 
 	// prevent unkeyed literal initialization
